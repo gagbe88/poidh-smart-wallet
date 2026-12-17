@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>poidh Smart — fund poidh bounties from a smart wallet</title>
+<meta name="description" content="Paste a poidh bounty draft, connect a smart wallet, fund and manage the bounty, and receive the winning NFT in your smart wallet. Non-custodial, open source, existing poidh contracts unchanged.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="poidh Smart — smart wallet friendly poidh frontend">
+<meta property="og:description" content="Paste a draft. Connect a smart wallet. Fund, manage, confirm a winner, keep the NFT. Built for poidh bounty 1608.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="poidh Smart — smart wallet friendly poidh frontend">
+<meta name="twitter:description" content="Paste a draft. Connect a smart wallet. Fund, manage, confirm a winner, keep the NFT.">
+<meta name="twitter:image" content="og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%236d5cff'/%3E%3Ccircle cx='50' cy='50' r='18' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="poidh Smart home"><span class="brand-dot" aria-hidden="true"></span>poidh&nbsp;Smart</a>
+  <button id="menuBtn" class="menu-btn" aria-expanded="false" aria-controls="mainNav">Menu</button>
+  <nav id="mainNav" class="main-nav" aria-label="Main">
+    <a href="#draft">1. Draft</a>
+    <a href="#wallet">2. Wallet</a>
+    <a href="#create">3. Create &amp; fund</a>
+    <a href="#manage">4. Manage</a>
+    <a href="#demo">Demo</a>
+    <a href="#how">How it works</a>
+    <a href="https://poidh.xyz/base/bounty/1608" target="_blank" rel="noopener">poidh bounty 1608 ↗</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <p class="eyebrow">Built for <a href="https://poidh.xyz/base/bounty/1608" target="_blank" rel="noopener">poidh bounty 1608</a> · Base · non-custodial · open source</p>
+    <h1>Fund a poidh bounty from your smart wallet.</h1>
+    <p class="lede">Paste a bounty draft, connect your wallet, create and fund the bounty, confirm the winning claim, and the winning NFT ends up in your smart wallet. Existing poidh contracts, unchanged. Your keys, your funds, start to finish.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#draft">Start with a draft</a>
+      <a class="btn" href="#demo">Watch the demo lifecycle</a>
+    </div>
+    <div class="insight card">
+      <h2>The one thing that makes this hard</h2>
+      <p>PoidhV3 only accepts calls where <code>msg.sender == tx.origin</code>. A pure contract wallet (Safe, a classic ERC-4337 account) is never the transaction origin, so it reverts with <code>ContractsCannotCreateBounties</code>. This app centres the fix instead of hiding it:</p>
+      <ul>
+        <li><strong>EIP-7702 smart EOA (recommended):</strong> your address keeps smart-account features and stays the origin, so poidh accepts it directly. No intermediary, no relayer, NFT lands in the same wallet.</li>
+        <li><strong>Safe / ERC-4337 contract wallet:</strong> your smart wallet funds and receives, while a delegate EOA that only you control makes the poidh calls and forwards the NFT to your smart wallet. Every step is shown before you sign.</li>
+      </ul>
+      <p class="muted">The app detects which kind of account you connected (on-chain code check plus wallet capabilities) and routes you to the right lane automatically.</p>
+    </div>
+  </section>
+
+  <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+  <section id="draft" class="panel">
+    <h2><span class="step-no">1</span> Paste a bounty draft</h2>
+    <p>Drafts live at <code>poidh.xyz/d/…</code> and are pinned to IPFS. We read the draft JSON from public IPFS gateways and show you exactly what will be created. Nothing is sent anywhere.</p>
+    <label for="draftUrl">Draft URL</label>
+    <div class="row">
+      <input id="draftUrl" type="url" inputmode="url" placeholder="https://poidh.xyz/d/bafkrei…" autocomplete="off" spellcheck="false">
+      <button id="loadDraft" class="btn primary" type="button">Load draft</button>
+    </div>
+    <p class="muted small">No draft handy? <button id="useExample" class="linklike" type="button">Use the example draft from bounty 1608</button> or <button id="manualDraft" class="linklike" type="button">type the bounty in manually</button>. More drafts at <a href="https://poidh.xyz/ideas" target="_blank" rel="noopener">poidh.xyz/ideas</a>.</p>
+    <p id="draftError" class="error" role="alert" hidden></p>
+
+    <form id="draftForm" class="draft-form" hidden>
+      <div class="grid2">
+        <div>
+          <label for="fTitle">Title</label>
+          <input id="fTitle" maxlength="200" required>
+        </div>
+        <div>
+          <label for="fAmount">Reward (ETH, min 0.001)</label>
+          <input id="fAmount" inputmode="decimal" required>
+        </div>
+      </div>
+      <label for="fDesc">Description</label>
+      <textarea id="fDesc" rows="6" maxlength="20000" required></textarea>
+      <div class="grid2">
+        <div>
+          <label for="fType">Bounty type</label>
+          <select id="fType">
+            <option value="solo">Solo — only I fund it, I pick the winner</option>
+            <option value="open">Open — others can co-fund, winner by vote</option>
+          </select>
+        </div>
+        <div>
+          <label>Draft author</label>
+          <p id="fCreator" class="mono muted">—</p>
+        </div>
+      </div>
+      <p class="muted small">Editing changes only your copy. The shared draft stays the same, and anyone can still create their own bounty from it.</p>
+    </form>
+  </section>
+
+  <section id="wallet" class="panel">
+    <h2><span class="step-no">2</span> Connect your smart wallet</h2>
+    <p>Non-custodial by design: this page never sees your keys or seed phrase, holds no funds, and cannot move anything without your signature in your own wallet. Wallets are discovered with EIP-6963; capabilities are checked with EIP-5792 (<code>wallet_getCapabilities</code>) when available.</p>
+    <div id="walletList" class="wallet-list"><p class="muted">Looking for installed wallets…</p></div>
+    <div id="walletState" hidden>
+      <dl class="kv">
+        <div><dt>Connected account</dt><dd id="wAddress" class="mono">—</dd></div>
+        <div><dt>Network</dt><dd id="wChain">—</dd></div>
+        <div><dt>Account type</dt><dd id="wKind">—</dd></div>
+        <div><dt>Lane</dt><dd id="wLane">—</dd></div>
+      </dl>
+      <p id="wDetail" class="muted"></p>
+      <p id="wCaps" class="muted small"></p>
+      <div class="row">
+        <button id="switchBase" class="btn" type="button" hidden>Switch to Base</button>
+        <button id="disconnect" class="btn ghost" type="button">Disconnect (this page only)</button>
+      </div>
+    </div>
+    <details class="guide">
+      <summary>No smart wallet yet? Two honest options</summary>
+      <ul>
+        <li><strong>EIP-7702 (best fit for poidh):</strong> wallets with smart-account upgrades (for example MetaMask Smart Account) delegate your existing EOA in place. Same address, batching and passkey-style features where supported, and poidh accepts it directly.</li>
+        <li><strong>Coinbase Smart Wallet / Safe:</strong> excellent contract wallets, but poidh rejects them as direct callers. Connect one here and the app uses the delegate lane: the smart wallet funds a delegate EOA you control, and receives the NFT at the end.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section id="create" class="panel">
+    <h2><span class="step-no">3</span> Create &amp; fund</h2>
+    <div id="createDirect">
+      <h3>Direct lane (EIP-7702 / EOA)</h3>
+      <p>One transaction from your wallet to the existing PoidhV3 contract on Base. The reward sits in the poidh contract until you accept a claim or cancel. poidh takes a 2.5% fee on payout, not now.</p>
+    </div>
+    <div id="createDelegate" hidden>
+      <h3>Delegate lane (contract wallet)</h3>
+      <ol>
+        <li>Connect a delegate EOA you control (for a Safe, one of its owner wallets works well). It becomes the bounty issuer on poidh.</li>
+        <li>Your smart wallet sends the reward plus a small gas buffer to the delegate. You approve this in the smart wallet.</li>
+        <li>The delegate creates the bounty. Later it confirms the winner and forwards the NFT to your smart wallet, then returns any leftover ETH.</li>
+      </ol>
+      <p class="warn">Tradeoff, plainly: between funding and creation, the reward sits in your delegate wallet. It is your wallet and your key, but it is a real step. Keep amounts small, use a fresh delegate, and finish the flow in one sitting.</p>
+      <label for="delegateAddress">Delegate EOA address (the wallet you will sign poidh calls with)</label>
+      <input id="delegateAddress" class="mono" placeholder="0x…" autocomplete="off" spellcheck="false">
+    </div>
+    <ul id="createChecklist" class="checklist"></ul>
+    <button id="createBtn" class="btn primary big" type="button">Review &amp; create bounty</button>
+    <p class="muted small">You will see the exact contract, amount and calldata summary first. Nothing is sent until you confirm here and then sign in your wallet.</p>
+    <p id="createResult" class="result" hidden></p>
+  </section>
+
+  <section id="manage" class="panel">
+    <h2><span class="step-no">4</span> Manage &amp; confirm the winner</h2>
+    <p>Enter the bounty as shown on poidh.xyz. We convert the frontend id to the contract id (Base offset 986) so you never accept a claim on the wrong bounty. Solo bounties: the issuer confirms directly. Open bounties with outside contributors resolve by a 48 hour contributor vote on poidh.</p>
+    <div class="grid2">
+      <div>
+        <label for="mBountyId">Bounty id from poidh.xyz URL</label>
+        <input id="mBountyId" inputmode="numeric" placeholder="e.g. 1608">
+        <p id="mContractId" class="muted small"></p>
+      </div>
+      <div>
+        <label for="mClaimId">Winning claim id</label>
+        <input id="mClaimId" inputmode="numeric" placeholder="e.g. 42">
+      </div>
+    </div>
+    <button id="acceptBtn" class="btn primary" type="button">Review &amp; confirm winning claim</button>
+    <p class="muted small">Confirming pays the claimant from escrow (minus poidh's 2.5% fee) and transfers the claim NFT to the issuer. In the delegate lane, one more step forwards that NFT to your smart wallet.</p>
+
+    <h3>NFT delivery check</h3>
+    <div class="grid2">
+      <div>
+        <label for="nftTokenId">Claim NFT token id</label>
+        <input id="nftTokenId" inputmode="numeric" placeholder="usually the claim id">
+      </div>
+      <div class="align-end">
+        <button id="nftCheckBtn" class="btn" type="button">Check who owns it</button>
+      </div>
+    </div>
+    <p id="nftResult" class="result" hidden></p>
+    <div id="nftForward" hidden>
+      <p>The NFT is with the delegate. Forward it to your smart wallet:</p>
+      <button id="nftForwardBtn" class="btn primary" type="button">Review &amp; forward NFT to smart wallet</button>
+    </div>
+  </section>
+
+  <section id="demo" class="panel demo">
+    <h2>Demo lifecycle <span class="badge">simulation, no funds</span></h2>
+    <p>Judges and the curious: walk the full lifecycle with mock data. No wallet, no signing, no ETH. Every hash below is labelled simulated.</p>
+    <ol id="demoSteps" class="demo-steps"></ol>
+    <div id="demoBody" class="demo-body"></div>
+    <div class="row">
+      <button id="demoBack" class="btn ghost" type="button">Back</button>
+      <button id="demoNext" class="btn primary" type="button">Next</button>
+      <button id="demoReset" class="btn ghost" type="button">Restart demo</button>
+    </div>
+  </section>
+
+  <section id="how" class="panel">
+    <h2>How it works, and what to trust</h2>
+    <div class="grid2">
+      <div>
+        <h3>Architecture</h3>
+        <ul>
+          <li>Static page, no backend, no accounts, no tracking. Draft JSON is read from IPFS gateways; all chain reads/writes go through your wallet.</li>
+          <li>Existing PoidhV3 contracts on Base, unchanged. This is a frontend and compatibility layer only.</li>
+          <li>Account detection: <code>eth_getCode</code> spots the EIP-7702 delegation designator (<code>0xef0100…</code>); <code>wallet_getCapabilities</code> (EIP-5792) reports batching support.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Security assumptions</h3>
+        <ul>
+          <li>Non-custodial: keys stay in your wallet; this page cannot sign for you.</li>
+          <li>Direct lane adds zero trust: your smart EOA calls poidh itself.</li>
+          <li>Delegate lane trusts only your own delegate key, briefly, for the exact reward amount. No relayer, no server, no third party.</li>
+          <li>Always verify the contract address in your wallet prompt against the README before signing.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="muted">Full architecture, supported wallets, tradeoffs, test instructions and an honest list of what still needs a live end-to-end run are in the project README.</p>
+  </section>
+</main>
+
+<footer>
+  <p>poidh Smart · built for <a href="https://poidh.xyz/base/bounty/1608" target="_blank" rel="noopener">poidh bounty 1608: Build a smart wallet-friendly poidh frontend</a> · pics or it didn't happen</p>
+  <p class="muted small">Prototype. Verify every address and amount in your wallet before signing. Nothing here is financial advice.</p>
+</footer>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle">Confirm transaction</h2>
+  <div id="confirmBody"></div>
+  <label class="check"><input type="checkbox" id="confirmCheck"> I checked the contract, amount and destination above.</label>
+  <div class="row">
+    <button id="confirmCancel" class="btn ghost" type="button">Cancel</button>
+    <button id="confirmGo" class="btn primary" type="button" disabled>Sign in my wallet</button>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
