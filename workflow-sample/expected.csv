@@ -1,0 +1,12 @@
+title,reward_eth,deadline_wat,sources,status,closing_soon,action
+Sunset moment,0.0037,2026-12-19 09:47,poidh+farcaster,completed,no,archive
+Gamma payout,0.01,2026-12-19 12:00,poidh,paid,no,archive
+Weather photo,0.00405,2026-12-19 23:59,telegram+x,entered,yes,wait_result
+Frontend build,0.00555,2026-12-20 06:37,poidh,recheck,yes,do_not_resubmit
+Alpha grant,0.01,2026-12-20 13:00,x,accepted,yes,wait_payout
+Beta prize,0.01,2026-12-21 00:00,telegram,won,yes,prepare_claim
+Feedback bounty,0.0045,2026-12-23 08:59,poidh+farcaster+x,open,no,enter
+Snowmoon storyboard,0.034,2026-12-24 08:59,poidh+telegram,entered,no,wait_result
+Workflow cleanup,0.00739,2026-12-24 22:52,farcaster,open,no,enter
+Map drawing,0.0015,2026-12-31 00:59,x,open,no,enter
+Gotchi snack receipt,,,gmail,receipt_only,no,do_not_enter
