@@ -7,9 +7,10 @@ the bounty, manage it, confirm the winning claim, and the winning poidh NFT ends
 up in your smart wallet. The existing poidh contracts are used unchanged. There is
 no backend, no account system, and no custody at any point.
 
-> Status: working prototype, not yet deployed and not yet run end to end with real
-> funds. See "Honest gaps" and "Remaining steps" below. Nothing in this repo signs
-> or sends a transaction automatically; every write needs a button click, a
+> Status: live at https://gagbe88.github.io/poidh-smart-wallet/ , open source at
+> https://github.com/gagbe88/poidh-smart-wallet . End to end lifecycle evidence
+> on Base mainnet is being recorded and will be linked here. Nothing in this repo
+> signs or sends a transaction automatically; every write needs a button click, a
 > confirmation dialog, and a signature in the user's own wallet.
 
 ## The core problem, and the design that follows from it
@@ -220,8 +221,6 @@ Manual test checklist (needs a wallet, tiny amounts only):
 
 ## Honest gaps vs the bounty requirements
 
-- Not yet deployed publicly and no public GitHub repo yet (by design at this
-  stage; see remaining steps).
 - No live end-to-end lifecycle evidence yet: no real bounty has been created,
   won, and delivered through this UI. The demo is a simulation and is labelled
   as one.
@@ -234,18 +233,12 @@ Manual test checklist (needs a wallet, tiny amounts only):
 - Base only. Arbitrum and mainnet need config entries and offset checks.
 - Claim browsing inside the app is not built (ids come from poidh.xyz).
 
-## Remaining steps to a submittable entry
+## Lifecycle evidence
 
-1. Create the public GitHub repo under the author's account, push this code,
-   enable GitHub Pages, set the absolute `og:image` URL.
-2. With explicit approval for gas and a tiny amount (0.001 ETH minimum bounty),
-   run the manual checklist above with a real EIP-7702 wallet on Base: create
-   from the example draft shape, claim from a second wallet, accept, verify the
-   NFT owner is the smart wallet. Record tx hashes and screenshots in this
-   README as lifecycle evidence.
-3. Screenshot the live interface for the poidh claim image.
-4. Submit the claim on bounty 1608 with the screenshot, live app link, and repo
-   link before the deadline (about 20 Dec 2026, 06:37 WAT).
+Base mainnet lifecycle run in progress: create and fund a 0.001 ETH solo bounty
+from a smart wallet through this interface, claim from a second wallet, accept
+the winner, verify payout and NFT owner. Transaction hashes, screenshots and
+total gas will be recorded in this section.
 
 ## Licence
 
